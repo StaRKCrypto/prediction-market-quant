@@ -4,6 +4,10 @@ Zero-dependency math for prediction markets, in JavaScript and Python, with a re
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+<p align="center">
+  <img src="assets/pmq-cli.gif" alt="pmq CLI: Kelly stake, margin removal, arbitrage check and a read-only Polymarket scan" width="820">
+</p>
+
 Pure functions for pricing, sizing and scoring positions on venues where a share pays 1.00 if its outcome wins, such as Polymarket and Kalshi. No runtime dependencies, no API keys, no wallet access.
 
 - **JavaScript** (`js/`): CommonJS for Node.js 18+, also exposes `globalThis.PredictionMarketQuant` in the browser.
@@ -173,6 +177,16 @@ log loss = -mean(o_i log p_i + (1 - o_i) log(1 - p_i))
 ## Disclaimer
 
 This library does arithmetic on prices you provide or read from public APIs. It is not trading advice, and it does not guarantee that any price is executable.
+
+## Contributing
+
+Issues and pull requests are welcome. Starter tasks labelled [good first issue](https://github.com/StaRKCrypto/prediction-market-quant/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
+
+- [#1 Add Brier score and log-loss calibration helpers (JS and Python)](https://github.com/StaRKCrypto/prediction-market-quant/issues/1)
+- [#2 Add a --json output flag to the CLI scanner](https://github.com/StaRKCrypto/prediction-market-quant/issues/2)
+- [#3 Add a GitHub Actions CI workflow](https://github.com/StaRKCrypto/prediction-market-quant/issues/3)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the tests.
 
 ## License
 
