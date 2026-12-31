@@ -5,6 +5,7 @@ import os
 import sys
 import unittest
 from contextlib import redirect_stdout
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "python"))
 
@@ -118,6 +119,34 @@ class CliTest(unittest.TestCase):
             code, out = self.run_cli(*args, "--json")
             self.assertEqual(code, 0, args)
             json.loads(out)
+
+    def test_scan_json(self):
+        with patch.object(scanner, "fetch_events", return_value=EVENTS):
+            code, out = self.run_cli("scan", "--json")
+            self.assertEqual(code, 0)
+            self.assertTrue(out.endswith("\n"))
+            data = json.loads(out)
+            self.assertEqual(data["events_fetched"], len(EVENTS))
+            self.assertIsInstance(data["certainty"], list)
+            self.assertIsInstance(data["mispricing"], list)
+            self.assertEqual(data["mispricing"][0]["event"], "Gap event")
+            self.assertTrue(data["mispricing"][0]["buy_all_yes_arbitrage"])
+
+            code, out = self.run_cli("scan", "--mode", "certainty", "--json")
+            self.assertEqual(code, 0)
+            self.assertTrue(out.endswith("\n"))
+            cert = json.loads(out)
+            self.assertEqual(cert["events_fetched"], len(EVENTS))
+            self.assertIn("certainty", cert)
+            self.assertNotIn("mispricing", cert)
+
+            code, out = self.run_cli("scan", "--mode", "mispricing", "--json")
+            self.assertEqual(code, 0)
+            self.assertTrue(out.endswith("\n"))
+            misp = json.loads(out)
+            self.assertEqual(misp["events_fetched"], len(EVENTS))
+            self.assertIn("mispricing", misp)
+            self.assertNotIn("certainty", misp)
 
     def test_bad_input_exit_code(self):
         err = io.StringIO()

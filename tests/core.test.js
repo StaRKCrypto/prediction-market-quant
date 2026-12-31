@@ -202,3 +202,40 @@ test('CLI runs every command', async () => {
     ['score', '--predictions', '0.8,0.3', '--outcomes', '1,0'],
   ]) JSON.parse(run(...args));
 });
+
+test('CLI scan --json emits newline-terminated valid JSON', () => {
+  const { execFileSync } = require('node:child_process');
+  const stub = `
+    const scanner = require('./js/scanner.js');
+    const cli = require('./js/cli.js');
+    scanner.fetchEvents = async () => JSON.parse(process.env.PMQ_EVENTS);
+    cli.main(process.argv.slice(1)).then((code) => { process.exitCode = code; });
+  `;
+  const runScan = (...args) => execFileSync(process.execPath, ['-e', stub, 'scan', ...args, '--json'], {
+    encoding: 'utf8',
+    env: { ...process.env, PMQ_EVENTS: JSON.stringify(EVENTS) },
+  });
+
+  const bothOut = runScan();
+  assert.ok(bothOut.endsWith('\n'));
+  const both = JSON.parse(bothOut);
+  assert.equal(both.eventsFetched, EVENTS.length);
+  assert.ok(Array.isArray(both.certainty));
+  assert.ok(Array.isArray(both.mispricing));
+  assert.equal(both.mispricing[0].event, 'Gap event');
+  assert.equal(both.mispricing[0].buyAllYesArbitrage, true);
+
+  const certOut = runScan('--mode', 'certainty');
+  assert.ok(certOut.endsWith('\n'));
+  const cert = JSON.parse(certOut);
+  assert.equal(cert.eventsFetched, EVENTS.length);
+  assert.ok(Array.isArray(cert.certainty));
+  assert.equal('mispricing' in cert, false);
+
+  const mispOut = runScan('--mode', 'mispricing');
+  assert.ok(mispOut.endsWith('\n'));
+  const misp = JSON.parse(mispOut);
+  assert.equal(misp.eventsFetched, EVENTS.length);
+  assert.ok(Array.isArray(misp.mispricing));
+  assert.equal('certainty' in misp, false);
+});
